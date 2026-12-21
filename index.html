@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Пульт">
+<meta name="theme-color" content="#0b0c10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Пульт Samsung</title>
+<style>
+:root{--bg:#0b0c10;--card:#16181f;--btn:#1f222b;--btn2:#2a2e3a;--tx:#eceef5;--mut:#7c8294;--acc:#4f8cff;--red:#ff4d5e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) 14px calc(env(safe-area-inset-bottom) + 14px);max-width:460px;margin:0 auto;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:var(--btn);border-radius:16px;touch-action:manipulation;transition:transform .06s,background .1s}
+button:active,button.on{transform:scale(.94);background:var(--btn2)}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 10px}
+.st{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);background:none;padding:6px 8px;border-radius:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#555}
+.dot.ok{background:#3ddc84;box-shadow:0 0 10px #3ddc84aa}.dot.wait{background:#ffb84d}.dot.err{background:var(--red)}
+.pw{width:48px;height:48px;background:var(--red);font-size:22px;display:grid;place-items:center;border-radius:50%}
+.row{display:grid;gap:10px;margin:10px 0}
+.r3{grid-template-columns:repeat(3,1fr)}.r4{grid-template-columns:repeat(4,1fr)}
+.row button{height:54px;font-size:16px}
+.dpad{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:18px auto;border-radius:50%;background:var(--card)}
+.dpad button{position:absolute;background:none;font-size:26px;display:grid;place-items:center;border-radius:50%}
+.dpad button:active{background:var(--btn2)}
+.dpad .u{top:2%;left:33%;width:34%;height:30%}.dpad .d{bottom:2%;left:33%;width:34%;height:30%}
+.dpad .l{left:2%;top:33%;width:30%;height:34%}.dpad .rr{right:2%;top:33%;width:30%;height:34%}
+.dpad .ok{left:33%;top:33%;width:34%;height:34%;background:var(--acc);font-size:18px;font-weight:600}
+.dpad .ok:active{background:#3a70d6}
+.vc{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.pill{background:var(--card);border-radius:26px;display:grid;grid-template-rows:repeat(3,1fr);overflow:hidden}
+.pill button{background:none;border-radius:0;height:56px;font-size:22px}
+.pill button:active{background:var(--btn2)}
+.pill small{display:grid;place-items:center;color:var(--mut);font-size:12px;letter-spacing:.08em;height:34px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+.cols button{height:16px;border-radius:8px}
+.nums{display:none}.nums.show{display:grid}
+.tabs{display:flex;gap:8px;margin:14px 0 4px}.tabs button{flex:1;height:40px;font-size:14px;color:var(--mut)}.tabs .act{color:var(--tx);background:var(--btn2)}
+.apps button{height:50px;font-size:14px}
+#sheet{position:fixed;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#sheet.show{display:flex}
+.panel{background:var(--card);width:100%;max-width:460px;border-radius:24px 24px 0 0;padding:22px 18px calc(env(safe-area-inset-bottom) + 22px);max-height:92vh;overflow:auto}
+.panel h2{margin:0 0 6px;font-size:20px}.panel p{color:var(--mut);font-size:14px;line-height:1.45;margin:6px 0}
+.panel input{width:100%;font-size:20px;padding:14px;border-radius:14px;border:1px solid #333847;background:#0f1117;color:var(--tx);margin:10px 0;user-select:text;-webkit-user-select:text}
+.panel .go{width:100%;height:52px;background:var(--acc);font-weight:600;font-size:17px}
+.panel .ghost{width:100%;height:46px;background:none;color:var(--mut);margin-top:6px}
+.panel ol{color:#b8bdcc;font-size:14px;line-height:1.5;padding-left:20px}
+.panel code{background:#0f1117;padding:2px 6px;border-radius:6px;user-select:text;-webkit-user-select:text}
+.msg{font-size:13px;color:#ffb84d;min-height:18px;margin:2px 2px 0}
+</style>
+</head>
+<body>
+<header>
+  <button class="st" id="stbtn"><span class="dot" id="dot"></span><span id="sttxt">Не подключено</span></button>
+  <button class="pw" data-k="KEY_POWER" aria-label="Питание">⏻</button>
+</header>
+<div class="msg" id="msg"></div>
+
+<div class="row r3">
+  <button data-k="KEY_SOURCE">Источник</button>
+  <button data-k="KEY_HOME">⌂ Home</button>
+  <button data-k="KEY_MENU">Меню</button>
+</div>
+
+<div class="dpad">
+  <button class="u" data-k="KEY_UP" data-rep>▲</button>
+  <button class="d" data-k="KEY_DOWN" data-rep>▼</button>
+  <button class="l" data-k="KEY_LEFT" data-rep>◀</button>
+  <button class="rr" data-k="KEY_RIGHT" data-rep>▶</button>
+  <button class="ok" data-k="KEY_ENTER">OK</button>
+</div>
+
+<div class="row r3">
+  <button data-k="KEY_RETURN">↩ Назад</button>
+  <button data-k="KEY_INFO">Инфо</button>
+  <button data-k="KEY_EXIT">Выход</button>
+</div>
+
+<div class="vc">
+  <div class="pill"><button data-k="KEY_VOLUP" data-rep>＋</button><small>ГРОМК.</small><button data-k="KEY_VOLDOWN" data-rep>－</button></div>
+  <div class="pill"><button data-k="KEY_CHUP" data-rep>＋</button><small>КАНАЛ</small><button data-k="KEY_CHDOWN" data-rep>－</button></div>
+</div>
+<div class="row r3">
+  <button data-k="KEY_MUTE">🔇 Звук</button>
+  <button data-k="KEY_GUIDE">Гид</button>
+  <button data-k="KEY_CH_LIST">Каналы</button>
+</div>
+
+<div class="tabs">
+  <button class="act" data-tab="media">Плеер</button>
+  <button data-tab="nums">Цифры</button>
+  <button data-tab="apps">Приложения</button>
+</div>
+
+<div class="row r4 tabc" id="media">
+  <button data-k="KEY_REWIND">⏪</button><button data-k="KEY_PLAY">▶</button><button data-k="KEY_PAUSE">⏸</button><button data-k="KEY_FF">⏩</button>
+</div>
+<div class="tabc nums" id="nums" style="display:none">
+  <div class="row r3" style="margin-top:6px">
+    <button data-k="KEY_1">1</button><button data-k="KEY_2">2</button><button data-k="KEY_3">3</button>
+    <button data-k="KEY_4">4</button><button data-k="KEY_5">5</button><button data-k="KEY_6">6</button>
+    <button data-k="KEY_7">7</button><button data-k="KEY_8">8</button><button data-k="KEY_9">9</button>
+    <button data-k="KEY_PRECH">Пред.</button><button data-k="KEY_0">0</button><button data-k="KEY_TOOLS">Tools</button>
+  </div>
+</div>
+<div class="tabc apps" id="apps" style="display:none">
+  <div class="row r3">
+    <button data-app="111299001912">YouTube</button><button data-app="3201907018807">Netflix</button><button data-app="3201606009684">Spotify</button>
+    <button data-k="KEY_HDMI">HDMI</button><button data-k="KEY_CONTENTS">Smart Hub</button><button data-k="KEY_DTV">ТВ</button>
+  </div>
+  <p style="color:var(--mut);font-size:12px;margin:4px 2px">Запуск приложений зависит от прошивки телевизора; если не срабатывает, используйте Home и стрелки.</p>
+</div>
+
+<div class="cols">
+  <button style="background:#e5484d" data-k="KEY_RED"></button><button style="background:#30a46c" data-k="KEY_GREEN"></button>
+  <button style="background:#f5c518" data-k="KEY_YELLOW"></button><button style="background:#3e8bff" data-k="KEY_CYAN"></button>
+</div>
+
+<div id="sheet"><div class="panel">
+  <h2>Подключение к телевизору</h2>
+  <p>Телевизор и iPhone должны быть в одной Wi‑Fi сети. IP телевизора: Настройки → Общие → Сеть → Состояние сети → Настройки IP.</p>
+  <input id="ip" inputmode="decimal" placeholder="например 192.168.1.50" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button class="go" id="go">Подключиться</button>
+  <p id="sheetmsg" style="color:#ffb84d"></p>
+  <ol>
+    <li>На телевизоре при первом подключении появится запрос «Разрешить?» — выберите «Разрешить».</li>
+    <li>Если подключение не идёт: откройте в Safari <code id="certurl">https://IP:8002</code>, нажмите «Показать подробности → открыть этот веб-сайт», вернитесь сюда.</li>
+    <li>Если включено «Питание по сети» (Настройки → Общие → Сеть → Настройки эксперта), телевизор можно включать кнопкой ⏻ из режима ожидания.</li>
+  </ol>
+  <button class="ghost" id="close">Закрыть</button>
+</div></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+let ip=LS('tv_ip')||'', token=LS('tv_token')||'';
+let ws=null, ready=false, queue=[], tried=0, connecting=false, mode=null;
+const NAME=btoa('iPhone Remote');
+const setSt=(cls,txt)=>{$('#dot').className='dot '+cls;$('#sttxt').textContent=txt};
+const note=t=>{$('#msg').textContent=t||'';$('#sheetmsg').textContent=t||''};
+
+function urls(){
+  const tk=token?`&token=${encodeURIComponent(token)}`:'';
+  const l=[[`wss://${ip}:8002/api/v2/channels/samsung.remote.control?name=${NAME}${tk}`,'wss']];
+  if(location.protocol!=='https:') l.push([`ws://${ip}:8001/api/v2/channels/samsung.remote.control?name=${NAME}${tk}`,'ws']);
+  return l;
+}
+function connect(){
+  if(!ip){openSheet();return}
+  if(connecting||ready)return;
+  connecting=true; tried=0; setSt('wait','Подключаюсь…'); note('');
+  attempt();
+}
+function attempt(){
+  const l=urls();
+  if(tried>=l.length){connecting=false;setSt('err','Нет связи');
+    note(location.protocol==='https:'?'Не удалось. Проверьте IP, Wi‑Fi и откройте https://'+ip+':8002 в Safari, чтобы принять сертификат.':'Не удалось подключиться. Проверьте IP и Wi‑Fi.');return}
+  const [u,m]=l[tried++]; let opened=false, done=false;
+  let w; try{w=new WebSocket(u)}catch(e){return attempt()}
+  const to=setTimeout(()=>{if(!opened&&!done){done=true;try{w.close()}catch(e){};attempt()}},6000);
+  w.onopen=()=>{opened=true};
+  w.onmessage=ev=>{
+    let d; try{d=JSON.parse(ev.data)}catch(e){return}
+    if(d.event==='ms.channel.connect'){
+      clearTimeout(to);done=true;ws=w;ready=true;connecting=false;mode=m;
+      if(d.data&&d.data.token){token=d.data.token;LS('tv_token',token)}
+      setSt('ok','Подключено · '+ip);note('');closeSheet();
+      queue.splice(0).forEach(sendRaw);
+    }else if(d.event==='ms.channel.unauthorized'){
+      note('Телевизор отклонил запрос. Разрешите устройство на экране ТВ.');
+    }else if(d.event==='ms.channel.timeOut'){
+      note('ТВ не получил подтверждения: нажмите «Разрешить» на экране телевизора и повторите.');
+    }
+  };
+  w.onerror=()=>{};
+  w.onclose=()=>{
+    clearTimeout(to);
+    if(w===ws){ready=false;ws=null;setSt('err','Отключено')}
+    else if(!done&&!opened){done=true;attempt()}
+    else if(!ready&&connecting&&!done){done=true;connecting=false;setSt('err','Нет связи')}
+  };
+}
+function sendRaw(o){try{ws.send(JSON.stringify(o))}catch(e){}}
+function key(k){
+  const o={method:'ms.remote.control',params:{Cmd:'Click',DataOfCmd:k,Option:'false',TypeOfRemote:'SendRemoteKey'}};
+  if(ready)sendRaw(o);else{queue.push(o);connect()}
+}
+function launch(id){
+  const o={method:'ms.channel.emit',params:{event:'ed.apps.launch',to:'host',data:{action_type:'DEEP_LINK',appId:id}}};
+  if(ready)sendRaw(o);else{queue.push(o);connect()}
+}
+// buttons (+ hold to repeat)
+document.querySelectorAll('button[data-k],button[data-app]').forEach(b=>{
+  let t=null,iv=null;
+  const fire=()=>{b.dataset.k?key(b.dataset.k):launch(b.dataset.app)};
+  const stop=()=>{clearTimeout(t);clearInterval(iv);b.classList.remove('on')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('on');fire();
+    if(b.hasAttribute('data-rep')){t=setTimeout(()=>{iv=setInterval(fire,140)},420)}
+    if(navigator.vibrate)navigator.vibrate(8)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('act',x===b));
+  document.querySelectorAll('.tabc').forEach(x=>x.style.display=(x.id===b.dataset.tab)?(x.id==='media'?'grid':'block'):'none');
+}));
+function openSheet(){$('#ip').value=ip;$('#certurl').textContent='https://'+(ip||'IP')+':8002';$('#sheet').classList.add('show')}
+function closeSheet(){$('#sheet').classList.remove('show')}
+$('#stbtn').onclick=openSheet; $('#close').onclick=closeSheet;
+$('#go').onclick=()=>{
+  const v=$('#ip').value.trim();
+  if(!/^[\w.\-]+$/.test(v)){$('#sheetmsg').textContent='Введите IP-адрес телевизора';return}
+  if(v!==ip){token='';LS('tv_token',null)}
+  ip=v;LS('tv_ip',ip);
+  if(ws){try{ws.close()}catch(e){}}ready=false;connecting=false;connect();
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ip&&!ready&&!connecting)connect()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__tv={key,connect,get ready(){return ready}};
+if(ip)connect();else openSheet();
+})();
+</script>
+</body>
+</html>
